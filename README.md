@@ -1,103 +1,60 @@
 # Waleed Iqbal
 
-**Senior software engineer, agentic AI evaluation and agent infrastructure.**
+**Senior AI engineer, agent evaluation and LLM apps.**
 
-I build the systems that measure whether AI agents actually work. Not the agents
-themselves, but the harnesses, environments, and grading pipelines that turn
-"it seemed to do the task" into a number you can trust and reproduce.
+I build the systems that tell you whether an AI agent actually did the job: test
+environments, graders and the pipelines that run them at scale. I also ship LLM
+products to real users.
 
-Most of my production work lives in private and company owned repositories, so this
-account is quieter than my day to day. What follows is a description of the problems
-I work on and how I approach them.
+Open to senior remote roles, contract work and relocation with visa sponsorship.
 
----
+## Products
 
-## What agent evaluation actually involves
+- **[Anchorly](https://anchorlychat.com)**: AI shopping assistant for Shopify stores.
+  Answers only from the store's own catalog and policies, and never invented a product
+  or price across 280 products from 7 live stores.
+- **[My Quran Companion](https://myqurancompanion.com)**: AI companion that answers from
+  the Quran and authentic hadith only. The model picks numbered sources and the app shows
+  the text from its own database, and a hadith is used only if it passes every
+  authenticity gate (29,360 of 69,408). Free, no ads, in 8 languages, live
+  on the web with an Android APK.
 
-Evaluating a computer use agent is harder than evaluating a model completion. The
-agent takes dozens of actions against a live environment, any of which can fail for
-reasons unrelated to model quality. A useful evaluation has to separate "the model
-reasoned badly" from "the page loaded slowly" or "the VM drifted from its starting
-state." Most of the engineering is in that separation.
+## Open source
 
-### Execution across providers
+One evaluation toolkit for computer use agents, in three repos.
 
-Agent runners tend to start life coupled to one provider. Tool calling formats differ,
-screenshot handling differs, and the action vocabularies do not line up. Generalizing
-this means normalizing very different provider behaviours into one trajectory format
-that downstream grading can rely on, so a new provider plugs into a shared execution
-loop without regressing the existing ones.
+- **[agentscore](https://github.com/iamwaleediqbal/agentscore)**: the harness. Grades the
+  app's end state, not the route, and rescored 48 runs across 5 models for $0.65.
+  [Live demo](https://agentscore-sigma.vercel.app)
+  - **[clickmail](https://github.com/iamwaleediqbal/clickmail)**: the mail client agents
+    work in, with no grader inside so it can't score itself.
+    [Live demo](https://clickmail-sigma.vercel.app/gym)
+  - **[polyact](https://github.com/iamwaleediqbal/polyact)**: maps four providers' actions
+    into one record in real screen pixels.
 
-I have taken a single provider runner and generalized it across frontier APIs and self
-hosted models served through vLLM, running the same task head to head across all of them.
+## How I approach evaluation
 
-### Verification, and why one signal is never enough
+- **Grade the outcome, not the path.** Layered checks that fail differently: golden
+  runs, LLM judges, state assertions and graders inside the environment.
+- **Same starting state every run.** Prebaked images and snapshots, so a grader change
+  is retested without paying for a new model run.
+- **No task runs twice.** Atomic claims, locks, leases and watchdogs for long running
+  agent work.
 
-Single signal grading fails in predictable ways. LLM judges are noisy and drift between
-runs. DOM assertions are brittle and break on cosmetic markup changes. Exact trajectory
-matching punishes agents that solve the task by a different valid route.
+## Experience
 
-The approach that holds up is layered, with independent signals that fail differently:
-
-- **Golden trajectory comparison** against recorded human runs, to establish what the
-  task actually requires rather than what we assumed it required
-- **LLM based evaluators** for judgement calls that resist mechanical checking
-- **DOM and state assertions** for the parts that are mechanically checkable
-- **Function based graders** running inside the target environment, for correctness
-  that is only visible from the inside
-
-Rubrics and a broad assertion vocabulary sit on top: string, numeric, JSONPath, array,
-URL and datetime operators, so task authors can express intent without writing bespoke
-grading code every time.
-
-### Environments and reproducibility
-
-Agent evaluation is only meaningful if the starting state is identical every run. That
-pushes the work into infrastructure: browser automation and full desktop environments,
-prebaked machine images so environment startup is fast and deterministic, and snapshot
-plus rerun support so a new verifier can be retested against a saved machine state
-instead of paying for a fresh model run every time you change a grader.
-
-That last one matters more than it sounds. Iterating on evaluation logic is where the
-cost quietly goes if you are not careful.
-
-### Orchestration and reliability
-
-Long running agent tasks are an awkward workload: minutes to hours per task, external
-API dependencies, and a hard requirement that no task is ever dispatched twice. Getting
-this right means specialized queues rather than one shared pool, database governed
-dispatch with atomic claims, advisory and row level locks, distributed leases,
-watchdogs for tasks that die without reporting, and recovery sweeps for the failures
-nobody anticipated.
-
----
+Software engineer on an agent evaluation platform used by about 500 people daily,
+running 2,000+ evaluations on busy days across OpenAI, Anthropic, Gemini and self
+hosted models. Before that, three years at Softaims, promoted each year to senior
+engineer.
 
 ## Stack
 
-- **Backend** Python, FastAPI, Django, Celery, Redis, PostgreSQL
-- **Frontend** React, Next.js, TypeScript, Electron
-- **Infrastructure** Docker, Kubernetes, GKE, AWS, GCP, GitLab CI/CD
-- **Agents and evaluation** Playwright, OSWorld, WebArena, vLLM
-- **Observability** Prometheus, Flower
+Python · FastAPI · LangGraph · Celery · PostgreSQL · Redis · TypeScript · Next.js ·
+React · Expo · Playwright · vLLM · Docker · Kubernetes · AWS · GCP
 
----
+## Contact
 
-## Background
-
-Currently a Python developer on an agentic AI evaluation platform, working across the
-full pipeline: execution, grading, reviewer tooling, and delivery.
-
-Before that, three years at Softaims, promoted from associate to senior engineer, leading
-client facing teams across Ruby on Rails, Django, React and Next.js products, and
-building a large scale data extraction platform running thousands of concurrent crawlers.
-
-BS Computer Science, FAST National University of Computer and Emerging Sciences.
-
----
-
-## Elsewhere
-
-- LinkedIn: [waleed-iqbal-208a97a3](https://www.linkedin.com/in/waleed-iqbal-208a97a3)
-- Email: waleediqbal28@gmail.com
-
-Open to senior remote roles, and to relocation with visa sponsorship.
+[Portfolio](https://waleediqbal.vercel.app) ·
+[LinkedIn](https://www.linkedin.com/in/waleed-iqbal-208a97a3) ·
+waleediqbal28@gmail.com
